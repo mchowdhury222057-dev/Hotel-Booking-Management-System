@@ -1,0 +1,13 @@
+{
+  "name": "aurelia-grand-hbms",
+  "private": true,
+  "description": "Tailwind CSS build for the Aurelia Grand hotel booking system (PHP app; Node is only used to compile CSS).",
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/css/tailwind.input.css -o ./assets/css/compiled.css --minify",
+    "watch:css": "tailwindcss -i ./assets/css/tailwind.input.css -o ./assets/css/compiled.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}

@@ -1,0 +1,35 @@
+/* Aurelia Grand — Tailwind v4 entry. Build: npm run build:css → assets/css/compiled.css */
+@import "tailwindcss";
+
+@source "../../*.php";
+@source "../../admin/*.php";
+@source "../../includes/**/*.php";
+@source "../../lib/*.php";
+@source "../../config/helpers.php";
+@source "../js/app.js";
+
+@theme {
+  --color-spruce: #172B26;
+  --color-forest: #203A32;
+  --color-brass: #D4B477;
+  --color-brass-deep: #A88A4E;
+  --color-champagne: #E8D8B8;
+  --color-ivory: #F5F1E8;
+  --color-charcoal: #29251F;
+  --color-stone: #89877F;
+  --color-line: #E4DED2;
+
+  --color-st-available: #5B7F6A;
+  --color-st-occupied: #8C4A3C;
+  --color-st-reserved: #B08A3E;
+  --color-st-maintenance: #6B6F7A;
+  --color-st-oos: #3A3A3A;
+
+  --font-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 2px;
+  --ease-out-soft: cubic-bezier(.22, .61, .36, 1);
+}
+
+@import "./custom.css";
