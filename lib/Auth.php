@@ -173,7 +173,7 @@ final class Auth
         if (headers_sent()) {
             return;
         }
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+        $https = is_https();
         setcookie(self::REMEMBER_COOKIE, $value, [
             'expires' => $expires,
             'path' => app_config('app', 'base_url') . '/',

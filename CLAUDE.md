@@ -40,8 +40,12 @@ npm run watch:css      # during UI work
 # Syntax check every PHP file
 find . -name "*.php" -not -path "./node_modules/*" -exec C:/xampp/php/php.exe -l {} \;
 
-# Import database (drops & recreates hotel_booking_db)
-C:/xampp/mysql/bin/mysql.exe -u root < database/schema.sql
+# Import database (schema.sql imports INTO an existing DB and replaces the app's tables)
+C:/xampp/mysql/bin/mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS hotel_booking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+C:/xampp/mysql/bin/mysql.exe -u root hotel_booking_db < database/schema.sql
+
+# Deployment package for shared/free hosting (see DEPLOY.md)
+C:/xampp/php/php.exe tools/build-deploy.php --base-url= --db-host=… --db-name=… --db-user=… --db-pass=…
 
 # Service-level tests (real DB) and HTTP smoke tests (Apache running)
 C:/xampp/php/php.exe tests/run.php      # re-imports schema.sql first (use --no-reset to keep data)
@@ -52,7 +56,7 @@ bash tests/http_smoke.sh                # run right after tests/run.php (needs t
 
 ```
 /                     public entry pages (thin controllers + views)
-config/               bootstrap.php (include first), config.php (env/creds), database.php (PDO), helpers.php
+config/               bootstrap.php (include first), config.php (defaults + env), config.local.php (untracked server overrides), database.php (PDO), helpers.php
 lib/                  ALL business logic, as static-method service classes (one class per file)
 actions/              POST/fetch endpoints, grouped by area. They validate CSRF + role, call lib/, then redirect or return JSON.
 admin/                back-office pages (admin + staff, role-checked per page)
@@ -62,6 +66,7 @@ assets/               css, js, images (+ images/CREDITS.md), uploads/rooms (user
 storage/logs/         app.log, mail.log (web access denied)
 database/schema.sql   full schema + seed
 tests/                run.php (CLI, includes a two-process concurrency test), http_smoke.sh (curl)
+tools/build-deploy.php builds build/ (upload folder + zip + schema.sql) for hosting; build/ is not committed
 404.php               ErrorDocument target (missing or protected paths)
 .htaccess             denies config/ lib/ includes/ database/ storage/ tests/ node_modules/, dotfiles, *.sql/*.md/*.log
 ```
@@ -136,9 +141,13 @@ Status colours (admin only, muted to stay in palette): available `#5B7F6A`, occu
 9. **Redirects:** `redirect()` only accepts internal paths. `safe_redirect_target()` rejects schemes, `//` and backslashes.
 10. **Errors:** log to `storage/logs/app.log`. Users see a generic message. Never show stack traces or SQL when `APP_ENV !== 'development'`. Even in development, actions return generic JSON errors.
 11. **Transactions:** every multi-row write uses `Database::transaction()`, which rolls back on any throwable.
-12. **Credentials:** these live only in `config/config.php`, which web access cannot reach (`.htaccess` deny). Production values come from environment variables.
+12. **Credentials:** development defaults live in `config/config.php`. Server values come from environment variables or the untracked `config/config.local.php`. All of `config/` is unreachable over the web (`.htaccess` deny).
 13. **Payments:** the gateway is **simulated** (`SimulatedGateway`). Never collect, store or log card numbers or CVV. Never claim PCI compliance.
 14. **Financial records** (`payments`, `bookings`) are never deleted. Refunds are new `payments` rows with `payment_type = 'refund'`. FKs from financial tables use `ON DELETE RESTRICT`.
+15. **CSP:** `bootstrap.php` sends `script-src 'self'`. Never add inline `<script>` code, `on*=` attributes or `javascript:` URLs. JSON data blocks (`<script type="application/json">`) are fine. Inline `style=""` is allowed.
+16. **Portable paths:** the app must work at a domain root (`base_url = ''`) and in a sub-folder.
+    - Build URLs with `url()`/`asset()` in PHP and `appBase()` in `app.js`. Never concatenate the raw `app-base` meta, which is `/` at a root.
+    - `schema.sql` must stay free of `CREATE DATABASE`/`USE` and set the charset on every table.
 
 ## 7. Booking engine rules
 
@@ -210,7 +219,7 @@ Status colours (admin only, muted to stay in palette): available `#5B7F6A`, occu
 - JSON responses look like `{ "ok": true|false, "message": "...", "data": {...} }`. Use HTTP 422 for validation errors, 403 for authorization, 409 for conflicts and 500 for unexpected errors.
 - Non-AJAX requests get a flash message plus a redirect (PRG pattern).
 
-## 10. Development credentials (DEV ONLY — change before any deployment)
+## 10. Demo credentials (seed data; shown on the login page while `app.demo` is true)
 
 | Role | Email | Password |
 |---|---|---|

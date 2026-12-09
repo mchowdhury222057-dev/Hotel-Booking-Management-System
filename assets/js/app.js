@@ -14,6 +14,8 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const meta = (name) => document.querySelector(`meta[name="${name}"]`)?.getAttribute('content') || '';
+  /** App base path without a trailing slash: '' at a domain root, '/folder' in a sub-folder. */
+  const appBase = () => meta('app-base').replace(/\/+$/, '');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -568,7 +570,7 @@
       e.preventDefault();
       if (btn.dataset.confirm && !(await confirmDialog(btn.dataset.confirm, { okText: btn.textContent.trim() }))) return;
       setLoading(btn, true);
-      const res = await api(`${meta('app-base')}/actions/admin_action.php`, { method: 'POST', body: { action: btn.dataset.agAction, id: Number(btn.dataset.id) } });
+      const res = await api(`${appBase()}/actions/admin_action.php`, { method: 'POST', body: { action: btn.dataset.agAction, id: Number(btn.dataset.id) } });
       if (res.ok) reloadWithToast('success', res.message);
       else { setLoading(btn, false); toast('error', res.message); }
     });
@@ -634,7 +636,7 @@
     const summary = $('[data-ag-search-summary]');
     const more = $('[data-ag-search-more]');
     const errorEl = $('[data-ag-search-error]');
-    const base = meta('app-base');
+    const base = appBase();
     const ci = form.elements.check_in;
     const co = form.elements.check_out;
     const check = linkDates(ci, co, Number(form.dataset.minNights || 1));

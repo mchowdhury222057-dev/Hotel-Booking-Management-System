@@ -39,10 +39,17 @@ $php = PHP_BINARY;
 if (!in_array('--no-reset', $argv, true)) {
     $mysql = getenv('MYSQL_BIN') ?: 'C:/xampp/mysql/bin/mysql.exe';
     $schema = APP_ROOT . '/database/schema.sql';
-    $cmd = escapeshellarg($mysql) . ' -u ' . escapeshellarg((string) app_config('db', 'user'))
-        . (app_config('db', 'pass') !== '' ? ' -p' . escapeshellarg((string) app_config('db', 'pass')) : '')
-        . ' < ' . escapeshellarg($schema) . ' 2>&1';
-    exec($cmd, $out, $code);
+    $dbName = (string) app_config('db', 'name');
+    $auth = escapeshellarg($mysql)
+        . ' -h ' . escapeshellarg((string) app_config('db', 'host'))
+        . ' -P ' . (int) app_config('db', 'port')
+        . ' -u ' . escapeshellarg((string) app_config('db', 'user'))
+        . (app_config('db', 'pass') !== '' ? ' -p' . escapeshellarg((string) app_config('db', 'pass')) : '');
+    // schema.sql imports into an existing database, so make sure it exists first.
+    exec($auth . ' -e ' . escapeshellarg('CREATE DATABASE IF NOT EXISTS `' . str_replace('`', '', $dbName) . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci') . ' 2>&1', $out, $code);
+    if ($code === 0) {
+        exec($auth . ' ' . escapeshellarg($dbName) . ' < ' . escapeshellarg($schema) . ' 2>&1', $out, $code);
+    }
     if ($code !== 0) {
         fwrite(STDERR, "Schema import failed:\n" . implode("\n", $out) . "\n");
         exit(1);

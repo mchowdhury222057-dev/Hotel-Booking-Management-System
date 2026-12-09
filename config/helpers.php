@@ -23,6 +23,25 @@ function app_config(string $section, ?string $key = null)
     return is_array($value) ? ($value[$key] ?? null) : null;
 }
 
+/** True when the request arrived over HTTPS, including behind a TLS-terminating proxy (common on shared hosting). */
+function is_https(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') {
+        return true;
+    }
+    if ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443) {
+        return true;
+    }
+    return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '')) === 'on';
+}
+
+/** Demo installations show the demo accounts and explain that emails are not sent. */
+function is_demo(): bool
+{
+    return (bool) app_config('app', 'demo');
+}
+
 function is_dev(): bool
 {
     return app_config('app', 'env') === 'development';

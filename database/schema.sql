@@ -3,7 +3,11 @@
 -- Hotel Booking Management System · Database schema + seed data
 -- Target: MySQL 8+ / MariaDB 10.4+ · InnoDB · utf8mb4
 --
--- WARNING: importing this file DROPS and recreates `hotel_booking_db`.
+-- Import it INTO an existing, selected database (it does not create one):
+--   local : mysql -u root -e "CREATE DATABASE IF NOT EXISTS hotel_booking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+--           mysql -u root hotel_booking_db < database/schema.sql
+--   hosting: phpMyAdmin → select your database → Import → this file
+-- WARNING: re-importing DROPS this application's tables and all their data.
 -- Seed booking dates are relative to CURDATE() so that arrivals,
 -- departures and in-house guests always exist on the import date.
 -- Development credentials (DEV ONLY):
@@ -17,9 +21,7 @@ SET NAMES utf8mb4;
 SET time_zone = '+06:00';
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP DATABASE IF EXISTS hotel_booking_db;
-CREATE DATABASE hotel_booking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE hotel_booking_db;
+DROP TABLE IF EXISTS newsletter_subscribers, password_resets, remember_tokens, login_attempts, hotel_settings, activity_logs, housekeeping_tasks, payments, booking_services, services, booking_guests, booking_rooms, bookings, room_images, room_type_amenities, amenities, rooms, room_types, staff, users, roles;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -33,7 +35,7 @@ CREATE TABLE roles (
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_roles_name (name)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 2. users
@@ -55,7 +57,7 @@ CREATE TABLE users (
     KEY idx_users_role (role_id),
     KEY idx_users_name (last_name, first_name),
     CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id) ON UPDATE CASCADE ON DELETE RESTRICT
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 3. staff (employment profile for users with the staff/admin role)
@@ -75,7 +77,7 @@ CREATE TABLE staff (
     UNIQUE KEY uq_staff_code (employee_code),
     KEY idx_staff_department (department, is_active),
     CONSTRAINT fk_staff_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 4. room_types
@@ -103,7 +105,7 @@ CREATE TABLE room_types (
     KEY idx_room_types_status (status, sort_order),
     CONSTRAINT chk_room_types_price CHECK (base_price >= 0),
     CONSTRAINT chk_room_types_capacity CHECK (capacity_adults >= 1)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 5. rooms (physical inventory)
@@ -123,7 +125,7 @@ CREATE TABLE rooms (
     KEY idx_rooms_type_status (room_type_id, operational_status),
     KEY idx_rooms_housekeeping (housekeeping_status),
     CONSTRAINT fk_rooms_type FOREIGN KEY (room_type_id) REFERENCES room_types (id) ON DELETE RESTRICT
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 6. amenities  ·  7. room_type_amenities  ·  8. room_images
@@ -138,7 +140,7 @@ CREATE TABLE amenities (
     PRIMARY KEY (id),
     UNIQUE KEY uq_amenities_name (name),
     UNIQUE KEY uq_amenities_slug (slug)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE room_type_amenities (
     room_type_id  INT UNSIGNED NOT NULL,
@@ -147,7 +149,7 @@ CREATE TABLE room_type_amenities (
     KEY idx_rta_amenity (amenity_id),
     CONSTRAINT fk_rta_type    FOREIGN KEY (room_type_id) REFERENCES room_types (id) ON DELETE CASCADE,
     CONSTRAINT fk_rta_amenity FOREIGN KEY (amenity_id)   REFERENCES amenities (id)  ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE room_images (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -160,7 +162,7 @@ CREATE TABLE room_images (
     PRIMARY KEY (id),
     KEY idx_room_images_type (room_type_id, is_primary, sort_order),
     CONSTRAINT fk_room_images_type FOREIGN KEY (room_type_id) REFERENCES room_types (id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 9. bookings
@@ -204,7 +206,7 @@ CREATE TABLE bookings (
     CONSTRAINT chk_bookings_dates  CHECK (check_out > check_in),
     CONSTRAINT chk_bookings_guests CHECK (adults >= 1 AND number_of_rooms >= 1),
     CONSTRAINT chk_bookings_total  CHECK (total_amount >= 0)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 10. booking_rooms (rate snapshot per physical room)
@@ -225,7 +227,7 @@ CREATE TABLE booking_rooms (
     CONSTRAINT fk_br_booking FOREIGN KEY (booking_id)   REFERENCES bookings (id)   ON DELETE RESTRICT,
     CONSTRAINT fk_br_room    FOREIGN KEY (room_id)      REFERENCES rooms (id)      ON DELETE RESTRICT,
     CONSTRAINT fk_br_type    FOREIGN KEY (room_type_id) REFERENCES room_types (id) ON DELETE RESTRICT
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 11. booking_guests
@@ -244,7 +246,7 @@ CREATE TABLE booking_guests (
     KEY idx_booking_guests_booking (booking_id, is_primary),
     KEY idx_booking_guests_name (last_name, first_name),
     CONSTRAINT fk_bg_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 12. services  ·  13. booking_services
@@ -263,7 +265,7 @@ CREATE TABLE services (
     PRIMARY KEY (id),
     UNIQUE KEY uq_services_slug (slug),
     CONSTRAINT chk_services_price CHECK (price >= 0)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE booking_services (
     id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -279,7 +281,7 @@ CREATE TABLE booking_services (
     KEY idx_bs_service (service_id),
     CONSTRAINT fk_bs_booking FOREIGN KEY (booking_id) REFERENCES bookings (id) ON DELETE RESTRICT,
     CONSTRAINT fk_bs_service FOREIGN KEY (service_id) REFERENCES services (id) ON DELETE RESTRICT
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 14. payments (charges and refunds — never deleted)
@@ -303,7 +305,7 @@ CREATE TABLE payments (
     CONSTRAINT fk_payments_booking  FOREIGN KEY (booking_id)  REFERENCES bookings (id) ON DELETE RESTRICT,
     CONSTRAINT fk_payments_recorder FOREIGN KEY (recorded_by) REFERENCES users (id)    ON DELETE SET NULL,
     CONSTRAINT chk_payments_amount CHECK (amount > 0)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 15. housekeeping_tasks
@@ -334,7 +336,7 @@ CREATE TABLE housekeeping_tasks (
     CONSTRAINT fk_hk_staff     FOREIGN KEY (assigned_staff_id) REFERENCES staff (id)    ON DELETE SET NULL,
     CONSTRAINT fk_hk_creator   FOREIGN KEY (created_by)        REFERENCES users (id)    ON DELETE SET NULL,
     CONSTRAINT fk_hk_inspector FOREIGN KEY (inspected_by)      REFERENCES users (id)    ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 16. activity_logs
@@ -354,7 +356,7 @@ CREATE TABLE activity_logs (
     KEY idx_logs_created (created_at),
     KEY idx_logs_user (user_id),
     CONSTRAINT fk_logs_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- 17. hotel_settings (key/value; the single hotel's configuration)
@@ -369,7 +371,7 @@ CREATE TABLE hotel_settings (
     updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_settings_key (setting_key)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
 -- Supporting security tables
@@ -382,7 +384,7 @@ CREATE TABLE login_attempts (
     attempted_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     KEY idx_login_attempts_lookup (email, ip_address, attempted_at)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE remember_tokens (
     id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -395,7 +397,7 @@ CREATE TABLE remember_tokens (
     UNIQUE KEY uq_remember_selector (selector),
     KEY idx_remember_user (user_id),
     CONSTRAINT fk_remember_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE password_resets (
     id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -408,7 +410,7 @@ CREATE TABLE password_resets (
     UNIQUE KEY uq_password_resets_token (token_hash),
     KEY idx_password_resets_user (user_id),
     CONSTRAINT fk_password_resets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE newsletter_subscribers (
     id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -416,7 +418,7 @@ CREATE TABLE newsletter_subscribers (
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uq_newsletter_email (email)
-) ENGINE=InnoDB;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================
 -- SEED DATA

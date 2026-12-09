@@ -20,8 +20,8 @@ require __DIR__ . '/includes/partials/auth-open.php';
     </div>
     <button type="submit" class="ag-btn ag-btn--primary ag-btn--block">Send reset link</button>
 </form>
-<?php if (is_dev()): ?>
-    <p class="mt-6 text-[13px] text-stone">Development: no mail server is configured, so the link is written to <code>storage/logs/mail.log</code>.</p>
+<?php if (is_demo()): ?>
+    <p class="mt-6 text-[13px] text-stone">This is a demonstration: no emails are sent, so reset links are only written to the server's mail log. Use one of the demo accounts on the sign-in page instead.</p>
 <?php endif; ?>
 <p class="mt-8 text-[14px]"><a class="ag-link" href="<?= e(url('login.php')) ?>">Back to sign in</a></p>
 <?php require __DIR__ . '/includes/partials/auth-close.php'; ?>

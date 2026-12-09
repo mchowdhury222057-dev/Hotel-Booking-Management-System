@@ -26,9 +26,7 @@ $cssFile = APP_ROOT . '/assets/css/compiled.css';
     <p class="mt-5 max-w-xl text-[16px] leading-relaxed text-ivory/70"><?= e($errorMessage) ?></p>
     <div class="mt-10 flex flex-wrap gap-3">
         <a class="ag-btn ag-btn--brass" href="<?= e($base . '/index.php') ?>">Return to the hotel</a>
-        <?php if ($errorTitle === 'Session expired'): ?>
-            <a class="ag-btn ag-btn--light" href="javascript:history.back()">Go back and retry</a>
-        <?php elseif ((int) $errorStatus === 403): ?>
+        <?php if ((int) $errorStatus === 403 && $errorTitle !== 'Session expired'): ?>
             <a class="ag-btn ag-btn--light" href="<?= e($base . '/login.php') ?>">Sign in with another account</a>
         <?php endif; ?>
     </div>

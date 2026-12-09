@@ -6,3 +6,4 @@ assets/uploads/rooms/*
 config/config.local.php
 .env
 *.log
+build/

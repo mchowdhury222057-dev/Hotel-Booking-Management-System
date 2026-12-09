@@ -35,9 +35,9 @@ require __DIR__ . '/includes/partials/auth-open.php';
     <button type="submit" class="ag-btn ag-btn--primary ag-btn--block">Sign in</button>
 </form>
 
-<?php if (is_dev()): ?>
+<?php if (is_demo()): ?>
     <details class="mt-10 border-t border-line pt-5 text-[13px] text-stone">
-        <summary class="cursor-pointer">Development accounts</summary>
+        <summary class="cursor-pointer">Demo accounts</summary>
         <ul class="mt-3 space-y-1">
             <li>Admin: admin@aureliagrand.test / Admin@12345</li>
             <li>Staff: rahim.front@aureliagrand.test / Staff@12345</li>

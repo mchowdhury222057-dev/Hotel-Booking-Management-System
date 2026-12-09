@@ -21,18 +21,21 @@ A database-driven boutique hotel platform built with plain PHP, MySQL/MariaDB, T
    If it lives elsewhere, create a junction:
    `New-Item -ItemType Junction -Path C:\xampp\htdocs\hotel-booking-management-system -Target <project path>`
 2. Start Apache and MySQL from the XAMPP control panel.
-3. Import the database (this drops and recreates `hotel_booking_db` with seed data):
-   - phpMyAdmin → Import → `database/schema.sql`, or
-   - `C:\xampp\mysql\bin\mysql.exe -u root < database/schema.sql`
+3. Create the database and import the schema with seed data (re-importing replaces the app's tables):
+   - phpMyAdmin → New → `hotel_booking_db` (utf8mb4_unicode_ci) → Import → `database/schema.sql`, or
+   - `C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS hotel_booking_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"`
+     then `C:\xampp\mysql\bin\mysql.exe -u root hotel_booking_db < database/schema.sql`
 4. Open <http://localhost/hotel-booking-management-system/>.
 
-Database settings live in `config/config.php` (default: `root` with an empty password on `127.0.0.1`). They can be overridden with environment variables; see `config/config.example.php`.
+Database settings default to `root` with an empty password on `127.0.0.1` (`config/config.php`). Override them with environment variables, or with an untracked `config/config.local.php` (start from `config/config.local.example.php`).
 
-To serve the app under a different path, set `APP_BASE_URL` (or edit `base_url` in `config/config.php`) and update the `ErrorDocument` lines in `.htaccess`.
+## Deploying
 
-## Development logins
+`tools/build-deploy.php` builds an upload-ready package with the right paths and an optional server config. Step-by-step instructions for free PHP hosting (InfinityFree and other cPanel-style hosts) are in [DEPLOY.md](DEPLOY.md).
 
-These are for local development only. Change them before any deployment.
+## Demo logins
+
+These come from the seed data. With demo mode on (the default), they are listed on the login page. Change or remove them for a real hotel.
 
 | Role | Email | Password |
 |---|---|---|
