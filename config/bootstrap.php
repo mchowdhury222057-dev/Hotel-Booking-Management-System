@@ -91,6 +91,14 @@ if (PHP_SAPI !== 'cli') {
     ini_set('session.use_trans_sid', '0');
     ini_set('session.cookie_httponly', '1');
 
+    // Keep sessions in the app's own protected folder. On shared hosting the server-wide session
+    // directory is often unreadable, so PHP's periodic cleanup there raises a notice (→ error page).
+    $sessionDir = APP_ROOT . '/storage/sessions';
+    if ((is_dir($sessionDir) || @mkdir($sessionDir, 0700, true)) && is_writable($sessionDir)) {
+        session_save_path($sessionDir);
+        ini_set('session.gc_maxlifetime', (string) max(1440, (int) app_config('session', 'idle_timeout')));
+    }
+
     session_name((string) app_config('session', 'name'));
     session_set_cookie_params([
         'lifetime' => 0,

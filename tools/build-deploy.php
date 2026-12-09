@@ -48,7 +48,7 @@ $include = [
     'actions', 'admin', 'config', 'includes', 'lib',
     'assets/css/compiled.css', 'assets/js', 'assets/images',
     'assets/uploads/.htaccess', 'assets/uploads/rooms/.gitkeep',
-    'storage/.htaccess', 'storage/logs/.gitkeep',
+    'storage/.htaccess', 'storage/logs/.gitkeep', 'storage/sessions/.gitkeep',
 ];
 $exclude = [
     'config/config.local.php',   // never ship the developer's local overrides

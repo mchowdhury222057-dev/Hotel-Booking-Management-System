@@ -7,3 +7,5 @@ config/config.local.php
 .env
 *.log
 build/
+storage/sessions/*
+!storage/sessions/.gitkeep
